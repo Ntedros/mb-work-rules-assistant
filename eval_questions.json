@@ -1,0 +1,22 @@
+[
+  {"question": "What is the minimum wage in Manitoba?", "expected": ["minimum-wage", "quick-guide"]},
+  {"question": "How much extra do I get paid for overtime?", "expected": ["overtime"]},
+  {"question": "Do managers get overtime pay?", "expected": ["overtime-managers"]},
+  {"question": "Am I entitled to a break during my shift?", "expected": ["hours-and-breaks"]},
+  {"question": "If I'm sent home early, how many hours do I get paid for?", "expected": ["reporting-pay"]},
+  {"question": "Can my employer deduct the cost of my uniform from my pay?", "expected": ["deductions"]},
+  {"question": "How long must an employer keep payroll records?", "expected": ["record-keeping"]},
+  {"question": "Which days are general holidays in Manitoba?", "expected": ["general-holidays"]},
+  {"question": "Do businesses have to close on Remembrance Day?", "expected": ["remembrance-day"]},
+  {"question": "How many weeks of vacation do I get after five years?", "expected": ["vacations"]},
+  {"question": "How long is maternity leave?", "expected": ["maternity-leave", "leave-summary"]},
+  {"question": "How long can I take parental leave?", "expected": ["parental-leave", "leave-summary"]},
+  {"question": "Can I take time off to care for a sick family member?", "expected": ["family-leave", "leave-summary"]},
+  {"question": "How many days of bereavement leave do I get?", "expected": ["bereavement-leave", "leave-summary"]},
+  {"question": "Can my employer ask me for a sick note?", "expected": ["sick-notes"]},
+  {"question": "How much notice does my employer have to give before firing me?", "expected": ["termination"]},
+  {"question": "Can I be fired without notice for misconduct?", "expected": ["just-cause", "termination"]},
+  {"question": "How do I file a complaint about unpaid wages?", "expected": ["filing-claim"]},
+  {"question": "At what age can a teenager start working?", "expected": ["young-workers", "quick-guide"]},
+  {"question": "Are independent contractors covered by employment standards?", "expected": ["independent-contractors", "covered"]}
+]
