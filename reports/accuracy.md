@@ -1,6 +1,6 @@
 # Search accuracy
 
-Measured 2026-12-04 05:22 UTC on 40 test questions, over 422 sections from 23 official fact sheets.
+Measured 2026-12-04 05:28 UTC on 40 test questions, over 422 sections from 23 official fact sheets.
 
 | Measure | Score |
 |---|---:|
