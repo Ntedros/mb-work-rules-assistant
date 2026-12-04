@@ -1,0 +1,56 @@
+name: Test and refresh fact sheets
+
+# Runs the tests on every change. Every Monday (and on demand) it also
+# re-downloads the official fact sheets, re-measures search accuracy and
+# commits the new data, so the live app always uses current rules.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+
+  refresh:
+    needs: test
+    # Not on pull requests. Pushes made by this job don't start the workflow again.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download and split the fact sheets
+        run: python collect.py
+      - name: Measure search accuracy
+        run: python evaluate.py --report
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/chunks.jsonl reports/
+          if git diff --cached --quiet; then
+            echo "Fact sheets unchanged."
+          else
+            git commit -m "Refresh fact sheets and accuracy report"
+            git push
+          fi
