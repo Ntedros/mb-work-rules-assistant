@@ -31,13 +31,13 @@ st.markdown(
     """
 <style>
 .block-container {max-width: 1100px; padding-top: 2rem;}
-.answer {background: #f6f8fb; border: 1px solid #e3e8ef; border-left: 4px solid #2f6fed;
+.answer {background: #f6f8fb; color: #1f2937; border: 1px solid #e3e8ef; border-left: 4px solid #2f6fed;
          border-radius: 10px; padding: 18px 20px; margin: 8px 0 16px; line-height: 1.6;}
-.answer.low {border-left-color: #d97706; background: #fffbeb;}
+.answer.low {border-left-color: #d97706; background: #fffbeb; color: #1f2937;}
 .src {border: 1px solid #e3e8ef; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;}
 .src .n {display:inline-block; min-width: 26px; height: 26px; border-radius: 13px; background:#2f6fed; color:#fff;
          text-align:center; font-weight:600; margin-right:8px; line-height:26px; font-size:.85rem;}
-.src .t {font-weight: 600;} .src .h {color: #4b5563; font-size: .92rem; margin-top: 4px;}
+.src .t {font-weight: 600;} .src .h {opacity: .75; font-size: .92rem; margin-top: 4px;}
 .tag {display:inline-block; padding: 2px 10px; border-radius: 999px; background:#eef2ff; color:#3730a3;
       font-size:.8rem; font-weight:600; margin-right:6px;}
 </style>
