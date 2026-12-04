@@ -1,5 +1,7 @@
 """Unit tests. They use small made-up sample text, so they run without internet access."""
 
+import json
+
 from assistant import BM25Index, answer, build_prompt, extractive_answer, tokenize
 from collect import build_chunks, html_to_sections, split_long
 from evaluate import evaluate
@@ -150,3 +152,74 @@ def test_evaluate_scores_hits():
     ]
     result = evaluate(BM25Index(CHUNKS), cases)
     assert result["top1"] == 0.5 and result["topk"] == 0.5
+
+
+# ------------------------------------------------------------------ v1.0: confidence, ask(), report, web app
+from assistant import ask, match_strength  # noqa: E402
+from evaluate import to_markdown  # noqa: E402
+
+
+def test_ask_is_confident_for_covered_questions():
+    index = BM25Index(CHUNKS)
+    out = ask("What is the overtime rate?", index, use_llm=False)
+    assert out["hits"][0].chunk["source_id"] == "overtime"
+    assert out["confident"] and out["mode"] == "search"
+
+
+def test_ask_flags_questions_the_sheets_dont_cover():
+    index = BM25Index(CHUNKS)
+    out = ask("overtime recipe for banana bread baking", index, use_llm=False)
+    assert out["hits"] and not out["confident"]
+    assert match_strength("banana bread", out["hits"][0], index) == 0
+
+
+def test_ask_handles_empty_and_unknown_questions():
+    index = BM25Index(CHUNKS)
+    assert ask("   ", index)["mode"] == "empty"
+    assert ask("zzzz qqqq", index, use_llm=False)["hits"] == []
+
+
+def test_ask_falls_back_when_the_ai_fails(monkeypatch):
+    import assistant
+
+    def boom(*a, **k):
+        raise RuntimeError("service down")
+
+    monkeypatch.setattr(assistant, "llm_answer", boom)
+    out = ask("What is the overtime rate?", BM25Index(CHUNKS))
+    assert out["mode"] == "search" and out["answer"]
+
+
+def test_accuracy_report_and_mrr():
+    cases = [{"question": "overtime rate", "expected": ["overtime"]},
+             {"question": "vacation", "expected": ["missing"]}]
+    result = evaluate(BM25Index(CHUNKS), cases)
+    assert result["mrr"] == 0.5
+    md = to_markdown(result, len(CHUNKS), 2)
+    assert "Top-1 accuracy | 50%" in md and "❌" in md
+
+
+def test_web_app_answers_with_sources(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    data = tmp_path / "chunks.jsonl"
+    data.write_text("\n".join(json.dumps(c) for c in CHUNKS))
+    monkeypatch.setenv("WORK_RULES_CHUNKS", str(data))
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    at = AppTest.from_file("app.py", default_timeout=60)
+    at.run()
+    assert not at.exception
+    at.text_input(key="question").set_value("What is the overtime rate?").run()
+    assert not at.exception
+    page = " ".join(m.value for m in at.markdown)
+    assert "Overtime" in page and "Best matching passage" in page
+
+
+def test_web_app_without_data_explains(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("WORK_RULES_CHUNKS", str(tmp_path / "none.jsonl"))
+    at = AppTest.from_file("app.py", default_timeout=60)
+    at.run()
+    assert not at.exception
+    assert any("haven't been downloaded" in w.value for w in at.warning)

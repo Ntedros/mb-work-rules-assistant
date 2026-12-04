@@ -219,5 +219,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Downloaded fact sheet data (rebuild with python collect.py)
-data/
+# The fact sheet data in data/ is committed by the weekly GitHub Action so the live app can use it.

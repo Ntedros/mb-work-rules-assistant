@@ -2,3 +2,4 @@ requests>=2.31
 beautifulsoup4>=4.12
 anthropic>=0.40  # optional: only needed for AI-written answers
 pytest>=8.0      # for running the tests
+streamlit>=1.40  # web app

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-CHUNKS = ROOT / "data" / "chunks.jsonl"
+CHUNKS = Path(os.environ.get("WORK_RULES_CHUNKS", ROOT / "data" / "chunks.jsonl"))
 
 _STOPWORDS_TEXT = (
     "a an and are as at be but by can do does for from get got how i if in is it "
@@ -174,6 +174,49 @@ def extractive_answer(hits: list[Hit], max_chars: int = 600) -> str:
     )
     heading = f"{best['heading']}\n" if best["heading"] else ""
     return f"{heading}{text} [1]"
+
+
+def match_strength(question: str, hit: Hit, index: BM25Index) -> float:
+    """Share of the question's meaningful words (weighted by rarity) found in the top result.
+
+    Low values mean the question is probably not covered by the fact sheets, so the
+    app says so instead of showing an unrelated passage as if it were the answer.
+    """
+    terms = set(tokenize(question))
+    if not terms:
+        return 0.0
+    doc = set(tokenize(f"{hit.chunk['source_title']} {hit.chunk['heading']} {hit.chunk['text']}", expand=False))
+    doc_expanded = doc | {s for w in doc for s in SYNONYMS.get(w, [])}
+    weight = {t: index.idf.get(t, max(index.idf.values(), default=1.0)) for t in terms}
+    found = 0.0
+    for t in terms:
+        if t in doc_expanded or any(s in doc for s in SYNONYMS.get(t, [])):
+            found += weight[t]
+    return found / sum(weight.values())
+
+
+def ask(question: str, index: BM25Index, k: int = 4, use_llm: bool = True) -> dict:
+    """Everything the web app needs for one question."""
+    question = (question or "").strip()[:500]
+    if not question:
+        return {"answer": "", "hits": [], "confident": False, "mode": "empty"}
+    hits = index.search(question, k=k)
+    if not hits:
+        return {"answer": "", "hits": [], "confident": False, "mode": "none"}
+    strength = match_strength(question, hits[0], index)
+    body = None
+    if use_llm:
+        try:
+            body = llm_answer(question, hits)
+        except Exception:  # noqa: BLE001 - fall back to search-only if the AI service fails
+            body = None
+    return {
+        "answer": body or extractive_answer(hits),
+        "hits": hits,
+        "confident": strength >= 0.5,
+        "strength": strength,
+        "mode": "ai" if body else "search",
+    }
 
 
 def answer(question: str, index: BM25Index, k: int = 4) -> str:
